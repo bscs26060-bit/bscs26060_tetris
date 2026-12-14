@@ -74,6 +74,7 @@ int pieceX = 3;
 int pieceY = 0;
 int pieceColor = 1;
 bool gameOver = false;
+int score = 0;
 double lastFallTime = 0;
 
 // RGB colours
@@ -88,7 +89,23 @@ const int colors[8][3] =
     {0,80,220},//blue
     {240,130,0}//orange
 };
+
+const char digitFont[10][5][4] =
+{
+    {"111","101","101","101","111"},
+    {"010","110","010","010","111"},
+    {"111","001","111","100","111"},
+    {"111","001","111","001","111"},
+    {"101","101","111","001","001"},
+    {"111","100","111","001","111"},
+    {"111","100","111","101","111"},
+    {"111","001","001","001","001"},
+    {"111","101","111","101","111"},
+    {"111","101","111","001","111"}
+};
+
 void drawPiece();
+void drawScore();
 // Drawing sahpes parts
 void drawRect(int x, int y, int w, int h, int r, int g, int b) 
 {
@@ -181,6 +198,7 @@ void drawGame()
 {
     clearScreen();
     drawBoard();
+    drawScore();
 
     if (!gameOver)
     {
@@ -255,6 +273,98 @@ void movePiece(int dx, int dy)
         pieceY += dy;
     }
 }
+
+// Clear completed rows
+void clearRows()
+{
+    int row = ROWS - 1;
+    int cleared = 0;
+
+    while (row >= 0)
+    {
+        int filled = 0;
+        int col = 0;
+
+        while (col < COLS)
+        {
+            if (board[row][col] != 0)
+            {
+                filled++;
+            }
+            col++;
+        }
+        if (filled == COLS)
+        {
+            cleared++;
+            int r = row;
+            while (r > 0)
+            {
+                col = 0;
+                while (col < COLS)
+                {
+                    board[r][col] = board[r - 1][col];
+                    col++;
+                }
+                r--;
+            }
+            col = 0;
+            while (col < COLS)
+            {
+                board[0][col] = 0;
+                col++;
+            }
+        }
+        else
+        {
+            row--;
+        }
+    }
+
+    if (cleared == 1)
+        score += 100;
+    else if (cleared == 2)
+        score += 300;
+    else if (cleared == 3)
+        score += 500;
+    else if (cleared == 4)
+        score += 800;
+}
+
+// Fix the falling piece on the board
+void lockPiece()
+{
+    int row = 0;
+    while (row < 4)
+    {
+        int col = 0;
+        while (col < 4)
+        {
+            if (piece[row][col] == 1)
+            {
+                int x = pieceX + col;
+                int y = pieceY + row;
+                if (y < 0)
+                {
+                    gameOver = true;
+                }
+                else
+                {
+                    board[y][x] = pieceColor;
+                }
+            }
+            col++;
+        }
+
+        row++;
+    }
+
+    if (!gameOver)
+    {
+        clearRows();
+        spawnPiece();
+    }
+}
+
 // Rotate piece
 void rotatePiece() 
 {
@@ -285,6 +395,56 @@ void rotatePiece()
         }
     }
 }
+
+// Draw one digit
+void drawDigit(int digit, int x, int y)
+{
+    int row = 0;
+    while (row < 5)
+    {
+        int col = 0;
+
+        while (col < 3)
+        {
+            if (digitFont[digit][row][col] == '1')
+            {
+                drawRect(x + col * 4,
+                         y + row * 4,
+                         3, 3,
+                         240, 240, 240);
+            }
+            col++;
+        }
+        row++;
+    }
+}
+
+// Display score
+void drawScore()
+{
+    int number = score;
+    int digits[10];
+    int count = 0;
+    if (number == 0)
+    {
+        digits[count] = 0;
+        count++;
+    }
+    while (number > 0 && count < 10)
+    {
+        digits[count] = number % 10;
+        number = number / 10;
+        count++;
+    }
+    int x = 25;
+    while (count > 0)
+    {
+        count--;
+        drawDigit(digits[count], x, 20);
+        x += 16;
+    }
+}
+
 // Draw falling piece
 void drawPiece() 
 {
@@ -310,17 +470,23 @@ void drawPiece()
 }
 
 // Automatic falling
-void updateGame() 
+void updateGame()
 {
-    if (gameOver) 
+    if (gameOver)
     {
         return;
     }
     double currentTime = get_time();
-
-    if (currentTime - lastFallTime >= 0.5) 
+    if (currentTime - lastFallTime >= 0.5)
     {
-        movePiece(0, 1);
+        if (!checkCollision(pieceX, pieceY + 1, piece))
+        {
+            pieceY++;
+        }
+        else
+        {
+            lockPiece();
+        }
         lastFallTime = currentTime;
     }
 }
@@ -338,7 +504,6 @@ int main()
         updateGame();
         drawGame();
     }
-
     return 0;
 }
 
