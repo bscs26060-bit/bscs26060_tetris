@@ -1,8 +1,8 @@
 # CS26B Tetris Project
 
-**Name:**
+**Name:M.Shaheer Yasin**
 
-**Roll Number:**
+**Roll Number:Bscs 26060**
 
 **Deadline:** 16 December 2026
 
