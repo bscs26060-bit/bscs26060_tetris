@@ -74,6 +74,7 @@ int pieceX = 3;
 int pieceY = 0;
 int pieceColor = 1;
 bool gameOver = false;
+bool gamepaused = false;
 int score = 0;
 double lastFallTime = 0;
 
@@ -488,6 +489,80 @@ void updateGame()
             lockPiece();
         }
         lastFallTime = currentTime;
+    }
+}
+
+// Restart game
+void restartGame() 
+{
+    initializeBoard();
+    score = 0;
+    gameOver = false;
+    paused = false;
+    spawnPiece();
+
+    lastFallTime = get_time();
+}
+
+// Handle keyboard controls
+void handleInput()
+{
+    // Quit game
+    if (is_key_pressed('Q'))
+    {
+        close_display();
+        return;
+    }
+
+    // Restart after game over
+    if (gameOver) 
+    {
+        if (is_key_pressed('R'))
+        {
+            restartGame();
+        }
+
+        return;
+    }
+    // Pause and resume
+    if (is_key_pressed('P')) {
+
+        paused = !paused;
+
+        lastFallTime = get_time();
+    }
+
+    if (paused)
+    {
+        return;
+    }
+
+    // Move left
+    if (is_key_pressed(263)) 
+    {
+        movePiece(-1, 0);
+    }
+
+    // Move right
+    if (is_key_pressed(262))
+    {
+        movePiece(1, 0);
+    }
+
+    // Rotate
+    if (is_key_pressed(265))
+   {
+        rotatePiece();
+    }
+    // fast drop hold button
+    if (is_key_pressed(32)) 
+    {
+        while (!checkCollision(pieceX, pieceY + 1, piece)) 
+        {
+            pieceY++;
+        }
+        lockPiece();
+        lastFallTime = get_time();
     }
 }
 
