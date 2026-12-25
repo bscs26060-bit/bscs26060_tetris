@@ -74,7 +74,7 @@ int pieceX = 3;
 int pieceY = 0;
 int pieceColor = 1;
 bool gameOver = false;
-bool gamepaused = false;
+bool paused = false;
 int score = 0;
 double lastFallTime = 0;
 
@@ -473,7 +473,7 @@ void drawPiece()
 // Automatic falling
 void updateGame()
 {
-    if (gameOver)
+    if (gameOver || paused)
     {
         return;
     }
