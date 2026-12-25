@@ -576,6 +576,7 @@ int main()
     spawnPiece();
     while (display(img, 60)) 
     {
+        handleInput();
         updateGame();
         drawGame();
     }
