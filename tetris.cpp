@@ -107,6 +107,7 @@ const char digitFont[10][5][4] =
 
 void drawPiece();
 void drawScore();
+void drawMessage(const char message[], int x, int y);
 // Drawing sahpes parts
 void drawRect(int x, int y, int w, int h, int r, int g, int b) 
 {
@@ -213,6 +214,20 @@ void drawGame()
     drawRect(BOARD_X - 3, BOARD_Y - 3, 3, ROWS * CELL + 6, 150, 150, 150);
 
     drawRect(BOARD_X + COLS * CELL, BOARD_Y - 3, 3, ROWS * CELL + 6, 150, 150, 150);
+
+ // Display GAME OVER message
+if (gameOver)
+{
+    drawRect(50, 275, 200, 50, 20, 20, 30);
+    drawMessage("GAME OVER", 78, 290);
+}
+
+// Display PAUSED message
+else if (paused)
+{
+    drawRect(50, 275, 200, 50, 20, 20, 30);
+    drawMessage("PAUSED", 102, 290);
+}
 }
 // Check collision
 bool checkCollision(int newX, int newY,int testPiece[4][4]) 
@@ -419,7 +434,72 @@ void drawDigit(int digit, int x, int y)
         row++;
     }
 }
+// Draw letters for PAUSED and GAME OVER
+const char letterFont[11][5][4] =
+{
+    {"110","101","100","101","110"}, // G
+    {"010","101","111","101","101"}, // A
+    {"101","111","111","101","101"}, // M
+    {"111","100","110","100","111"}, // E
+    {"111","101","101","101","111"}, // O
+    {"101","101","101","101","010"}, // V
+    {"110","101","110","101","101"}, // R
+    {"110","101","110","100","100"}, // P
+    {"101","101","101","101","111"}, // U
+    {"011","100","010","001","110"}, // S
+    {"110","101","101","101","110"}  // D
+};
 
+// Draw one letter
+void drawLetter(char letter, int x, int y)
+{
+    int index = -1;
+
+    if (letter == 'G') index = 0;
+    else if (letter == 'A') index = 1;
+    else if (letter == 'M') index = 2;
+    else if (letter == 'E') index = 3;
+    else if (letter == 'O') index = 4;
+    else if (letter == 'V') index = 5;
+    else if (letter == 'R') index = 6;
+    else if (letter == 'P') index = 7;
+    else if (letter == 'U') index = 8;
+    else if (letter == 'S') index = 9;
+    else if (letter == 'D') index = 10;
+
+    if (index == -1)
+    {
+        return;
+    }
+    int row = 0;
+    while (row < 5)
+    {
+        int col = 0;
+        while (col < 3)
+        {
+            if (letterFont[index][row][col] == '1')
+            {
+                drawRect(x + col * 4, y + row * 4,
+                         3, 3, 255, 255, 255);
+            }
+            col++;
+        }
+        row++;
+    }
+}
+
+// Draw a complete message
+void drawMessage(const char message[], int x, int y)
+{
+    int i = 0;
+
+    while (message[i] != '\0')
+    {
+        drawLetter(message[i], x, y);
+        x += 16;
+        i++;
+    }
+}
 // Display score
 void drawScore()
 {
